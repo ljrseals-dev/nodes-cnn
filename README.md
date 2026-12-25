@@ -38,7 +38,7 @@ Departures from LeNet-5: C3 is fully connected to S2, pooling has no trainable w
 - Label: whether the close rises on the bar after the window.
 - Chronological 70/15/15 split, 32-sample embargo, scaler fit on train only.
 - The best epoch is picked on validation; test is scored once.
-- Sharpe proxy: long/short each bar, 1 bp per unit turnover, annualized as daily bars.
+- Sharpe proxy: long/short each bar, 1 bp per unit turnover, scaled by sqrt(252). The synthetic bars have no calendar, so it is not an annualized Sharpe.
 - With signal=0.15, even a model that knew the regime would average about 54.8% accuracy (0.5 + arcsin(0.15)/pi). Far above that suggests a bug.
 
 ## C. Log schema (`logs/run_<UTC timestamp>.jsonl`)

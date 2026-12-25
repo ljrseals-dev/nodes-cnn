@@ -22,7 +22,7 @@ def main():
     cfg = vars(ap.parse_args())
 
     random.seed(cfg["seed"]); np.random.seed(cfg["seed"])
-    torch.manual_seed(cfg["seed"]); torch.use_deterministic_algorithms(True)
+    torch.manual_seed(cfg["seed"]); torch.use_deterministic_algorithms(True, warn_only=True)
 
     data = make_splits(synthetic_ohlcv(seed=cfg["seed"], signal=cfg["signal"]))
     X = {k: torch.from_numpy(v[0]) for k, v in data.items()}

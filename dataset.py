@@ -55,10 +55,17 @@ def metrics(p_up, y, ret, cost=1e-4):
 if __name__ == "__main__":
     raw = synthetic_ohlcv()
     base = make_splits(raw)
-    changed = raw.copy()
-    changed[5000:] *= 3.0                            # tamper with the future
-    after = make_splits(changed)
-    assert np.array_equal(base["train"][0], after["train"][0]), "LEAK"
+    ends = np.arange(31, len(raw) - 2)
+    a, b = int(len(ends) * 0.7), int(len(ends) * 0.85)
+    # (first raw bar to tamper with, splits whose inputs must not change)
+    checks = [(ends[a-1] + 2, ["train"]),          # just past the scaler fit
+              (ends[b-1] + 3, ["train", "val"])]   # just past the last val label
+    for cut, frozen in checks:
+        changed = raw.copy()
+        changed[cut:] *= 3.0
+        after = make_splits(changed)
+        for k in frozen:
+            assert np.array_equal(base[k][0], after[k][0]), f"LEAK into {k}"
     for k, (X, y, _) in base.items():
         print(k, X.shape, "up_frac=%.3f" % y.mean())
     print("leak check passed")
