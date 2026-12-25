@@ -16,6 +16,8 @@ At the default signal the CNN does not beat the no-edge control. At 0.5 it learn
 
 **Real data:** `python train_numpy.py your.json` loads timestamped OHLCV through `ohlcv_loader.py`.
 
+**Ridge baseline (`linear_baseline.py`, signal 0.15, 60,000 bars, 5 seeds):** raw window 49.9%; with three r(t) x lag-1 co-movement features 50.8% (all seeds 50.4 to 51.9%); same features on the no-signal control 49.8%. Oracle is about 54.4%. These features were designed with knowledge of how the synthetic data is generated.
+
 ## Run
 
 ```bash
