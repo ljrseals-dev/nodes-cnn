@@ -1,6 +1,16 @@
 # Nodes CNN
 
-**Status:** syntax-checked. `dataset.py`, the leak check, the metrics function and `log_writer.py` were run. `model.py` and `train.py` have **not** been run: PyTorch could not be installed in the build environment (no network). There are no training results yet.
+**Status:** trained with `train_numpy.py`, a NumPy port of the same network (gradient-checked). The PyTorch `model.py` and `train.py` have still **not** been run, and these numbers are not their output.
+
+## Results (test set, 864 samples, 5 seeds, synthetic data)
+
+| Planted signal | CNN accuracy (mean) | Logistic regression | Regime-aware oracle |
+|---|---|---|---|
+| 0 (control) | 50.7% | 50.5% | 50% in expectation |
+| 0.15 (default) | 50.5% | 49.9% | 54.4% |
+| 0.5 (positive control) | 54.0% | not run | 66.0% |
+
+At the default signal the CNN does not beat the no-edge control. At 0.5 it learns part of the edge. Validation loss rises after the first few epochs while train loss falls (overfitting). The oracle knows the true regime, which no model is given.
 
 ## Run
 
@@ -69,6 +79,7 @@ The first five rows are known pitfalls entered in advance, not failures observed
 | Small-sample overfitting | Train loss falls, val loss rises | Too many parameters for the signal | Weight decay, best-val epoch; compare seeds | 2026-12-24 |
 | Normalization leakage | Backtest beats live | Scaler fit on all data | Fit on train only | 2026-12-24 |
 | Class imbalance | Predicts one class | Up/down skew | Class weights; report majority baseline | 2026-12-24 |
+| Edge not learned | Test accuracy matches the no-edge control | Likely too little data for a weak, switching signal (not tested) | Try more bars; longer window | 2026-12-24 |
 | Build environment | `model.py`, `train.py` unrun | No network to install PyTorch | Run the commands above locally | 2026-12-24 |
 
 ## E. Honesty audit
