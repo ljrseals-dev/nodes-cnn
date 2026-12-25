@@ -12,6 +12,10 @@
 
 At the default signal the CNN does not beat the no-edge control. At 0.5 it learns part of the edge. Validation loss rises after the first few epochs while train loss falls (overfitting). The oracle knows the true regime, which no model is given.
 
+**10x data test (60,000 bars, signal 0.15, 5 seeds, 8,964 test samples):** CNN 49.8% mean, majority baseline 50.4%. More data did not help. (NumPy port; control not rerun at this size.)
+
+**Real data:** `python train_numpy.py your.json` loads timestamped OHLCV through `ohlcv_loader.py`.
+
 ## Run
 
 ```bash
@@ -79,7 +83,7 @@ The first five rows are known pitfalls entered in advance, not failures observed
 | Small-sample overfitting | Train loss falls, val loss rises | Too many parameters for the signal | Weight decay, best-val epoch; compare seeds | 2026-12-24 |
 | Normalization leakage | Backtest beats live | Scaler fit on all data | Fit on train only | 2026-12-24 |
 | Class imbalance | Predicts one class | Up/down skew | Class weights; report majority baseline | 2026-12-24 |
-| Edge not learned | Test accuracy matches the no-edge control | Likely too little data for a weak, switching signal (not tested) | Try more bars; longer window | 2026-12-24 |
+| Edge not learned | Test accuracy matches the no-edge control | Unknown; 10x data did not help | Test regime-aware features (e.g. r(t) x r(t-1)) or a different model (not tested) | 2026-12-24 |
 | Build environment | `model.py`, `train.py` unrun | No network to install PyTorch | Run the commands above locally | 2026-12-24 |
 
 ## E. Honesty audit

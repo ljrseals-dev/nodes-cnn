@@ -1,7 +1,9 @@
 """NumPy port of NodesCNN + train.py, for machines without PyTorch."""
+import sys
 import numpy as np
 from dataset import synthetic_ohlcv, make_splits, metrics
 from log_writer import RunLog
+from ohlcv_loader import load_ohlcv_json
 
 SHAPES = [(6,5,5), (16,6,5), (120,16,5), (84,120), (2,84)]
 
@@ -65,11 +67,14 @@ def grad_check():
             worst = max(worst, abs((hi-lo)/2e-5 - g[i][j]))
     return worst
 
-def run(seed, signal, epochs=15, lr=1e-3, batch=64, cost=1e-4):
+def run(seed, signal, epochs=15, lr=1e-3, batch=64, cost=1e-4,
+        bars=6000, path=None):
     cfg = dict(seed=seed, signal=signal, epochs=epochs, lr=lr, batch=batch,
-               cost=cost, backend="numpy")
+               cost=cost, backend="numpy", bars=bars, data=path or "synthetic")
     rng = np.random.default_rng(seed)
-    data = make_splits(synthetic_ohlcv(seed=seed, signal=signal))
+    raw = (load_ohlcv_json(path) if path else
+           synthetic_ohlcv(n=bars, seed=seed, signal=signal))
+    data = make_splits(raw)
     X, y, _ = data["train"]
     cw = len(y) / (2 * np.bincount(y, minlength=2))
     p = init(rng)
@@ -86,7 +91,7 @@ def run(seed, signal, epochs=15, lr=1e-3, batch=64, cost=1e-4):
                 p[i] -= lr * (m_[i]/(1-0.9**t)) / (np.sqrt(v_[i]/(1-0.999**t)) + 1e-8)
         vm = metrics(forward(p, data["val"][0])[0][:,1], *data["val"][1:], cost=cost)
         tl = float(total/len(y)); hist.append((tl, vm["log_loss"]))
-        log.write(ep, tl, vm["log_loss"], vm, "val; synthetic; numpy")
+        log.write(ep, tl, vm["log_loss"], vm, f"val; {cfg['data']}; numpy")
         if best is None or vm["log_loss"] < best[0]:
             best = (vm["log_loss"], ep, [a.copy() for a in p])
     tm = metrics(forward(best[2], data["test"][0])[0][:,1], *data["test"][1:], cost=cost)
@@ -103,6 +108,11 @@ def logistic(data, steps=300, lr=0.1, l2=0.01):
 
 if __name__ == "__main__":
     err = grad_check(); print("grad check max abs error:", err); assert err < 1e-6
+    if len(sys.argv) > 1:                        # python train_numpy.py btc.json
+        for seed in range(5):
+            data, tm, ep, _ = run(seed, None, path=sys.argv[1])
+            print(seed, ep, "cnn", tm, "\n      logreg", logistic(data))
+        sys.exit()
     for signal in (0.15, 0.0):
         rows = []
         for seed in range(5):
